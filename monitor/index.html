@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>아기 안심 실시간 모니터링</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="page_shell">
+        <header class="top_bar">
+            <div>
+                <p class="eyebrow">실시간 모니터링</p>
+                <h1>아기 안심 대시보드</h1>
+                <p class="subtitle">산소포화도, 발버둥, 기침 상태를 즉시 감지하여 위험을 알리는 안전 시스템입니다.</p>
+            </div>
+            <div class="status_chip">
+                <span class="status_light" id="statusLamp"></span>
+                <div>
+                    <span class="status_label">연결 상태</span>
+                    <strong id="statusText">연결되지 않음</strong>
+                </div>
+            </div>
+        </header>
+
+        <div id="alertBox" class="alert_banner hidden"></div>
+
+        <section class="hero_cards">
+            <article class="hero_card">
+                <div class="hero_card_head">
+                    <span>⏱️</span>
+                    <strong>실시간 모니터링</strong>
+                </div>
+                <p>WebSocket으로 아기 건강 데이터를 빠르게 수집하고 즉시 대시보드에 표시합니다.</p>
+            </article>
+            <article class="hero_card">
+                <div class="hero_card_head">
+                    <span>🚨</span>
+                    <strong>비상 경보</strong>
+                </div>
+                <p>산소포화도 낮음, 발버둥, 기침을 감지하면 경고 오버레이와 사이렌을 활성화합니다.</p>
+            </article>
+            <article class="hero_card">
+                <div class="hero_card_head">
+                    <span>🎮</span>
+                    <strong>시뮬레이션 모드</strong>
+                </div>
+                <p>아두이노 없이도 체험용 데이터를 사용해 테스트할 수 있습니다.</p>
+            </article>
+        </section>
+
+        <section class="control_panel">
+            <div class="control_intro">
+                <p class="control_caption">제어 패널</p>
+                <h2>서버와 알림을 한 번에 관리</h2>
+            </div>
+            <div class="control_actions">
+                <button class="btn_primary" id="connectBtn">
+                    <span>🔌</span>
+                    <span id="connectBtnText">파이썬 서버 연결하기</span>
+                </button>
+                <button class="btn_secondary" id="demoBtn">
+                    <span>🎮</span>
+                    <span id="demoBtnText">체험용 시뮬레이터 켜기</span>
+                </button>
+                <button class="btn_accent" id="requestPermissionBtn">
+                    <span>🔔</span>
+                    <span>알림 허용하기</span>
+                </button>
+                <button class="btn_secondary" id="muteBtn">
+                    <span>🔇</span>
+                    <span id="muteBtnText">사이렌 음소거</span>
+                </button>
+            </div>
+        </section>
+
+        <main class="dashboard_area">
+            <section class="metric_card card_spo2">
+                <div class="metric_header">
+                    <div>
+                        <p class="metric_title">산소포화도 (SpO2)</p>
+                        <p class="metric_description">아기의 호흡 상태를 실시간으로 감시합니다.</p>
+                    </div>
+                    <span>🩸</span>
+                </div>
+                <div class="metric_value">
+                    <span id="spo2Value">--</span>
+                    <span>%</span>
+                </div>
+                <div class="progress_bar">
+                    <div class="progress_fill" id="spo2Bar" style="width: 0%;"></div>
+                </div>
+                <p class="metric_note">95% 이하일 경우 즉시 확인이 필요합니다.</p>
+            </section>
+
+            <section class="status_card card_alerts">
+                <div class="metric_header">
+                    <div>
+                        <p class="metric_title">아기 상태</p>
+                        <p class="metric_description">발버둥과 기침 여부를 표시합니다.</p>
+                    </div>
+                    <span>👶</span>
+                </div>
+                <div class="status_list">
+                    <div class="status_box">
+                        <p class="status_label">움직임</p>
+                        <strong id="movementState">대기 중</strong>
+                    </div>
+                    <div class="status_box">
+                        <p class="status_label">기침 감지</p>
+                        <strong id="coughState">대기 중</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="status_card card_log">
+                <div class="metric_header">
+                    <div>
+                        <p class="metric_title">비상 알림 기록</p>
+                        <p class="metric_description">위험 발생 시각과 원인을 기록합니다.</p>
+                    </div>
+                    <span>📝</span>
+                </div>
+                <ul class="log_list" id="alertLogList">
+                    <li class="log_placeholder">위험 기록이 여기에 보입니다.</li>
+                </ul>
+            </section>
+        </main>
+
+        <footer class="page_footer">
+            <p>아기 안심 블루투스 알림 시스템 © 2026</p>
+        </footer>
+    </div>
+
+    <div class="emergency_overlay hidden" id="emergencyOverlay">
+        <div class="emergency_modal">
+            <h1 id="emergencyTitle">🚨 비상 상황 감지!</h1>
+            <p id="emergencyMessage">아기의 상태가 위험합니다! 즉시 확인해 주세요.</p>
+            <p class="emergency_hint">화면을 터치하면 알림을 일시정지합니다.</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
